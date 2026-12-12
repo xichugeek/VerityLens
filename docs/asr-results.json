@@ -1,0 +1,749 @@
+{
+  "scope": "Two synthetic recordings only. Timing heuristics were tuned and tested on these same files. This is a regression check, not an independent estimate of recognition or sync accuracy.",
+  "method": "Levenshtein edits / reference units. Preserve case. Ignore punctuation and spaces between Chinese characters. Normalized scores additionally map written numbers to digits.",
+  "timing": "Ordered exact normalized statement matches. Offset = analysis start minus scheduled synthetic audio clip start, in milliseconds. Clip starts may include silence. Raw times derive from ASR words. Display times can trim leading quiet intervals, retaining 80 ms before sound.",
+  "online": true,
+  "en": {
+    "sha256": {
+      "en.mp4": "7f6ad5c9007e7a8022142b8c2dd2acf81424b9ee2ba003182a6fac90e78e5356",
+      "en.srt": "96cf9c68d6d0427a7d7d1cb2936b51efafbfb7878afc67650e980385b73d35e6",
+      "en.asr.json": "a55d3c4dfe21453f7744401546ded3bd4c01daf987efecece01b9c9a9fbc5fbe"
+    },
+    "duration_s": 25.509708,
+    "asr_segments": 3,
+    "metric": "WER",
+    "punctuation_only": {
+      "reference_units": 37,
+      "observed_units": 37,
+      "edits": 2,
+      "error_rate": 0.054054
+    },
+    "normalized": {
+      "reference_units": 37,
+      "observed_units": 37,
+      "edits": 0,
+      "error_rate": 0.0
+    },
+    "raw_cue_starts": {
+      "reference_count": 7,
+      "observed_count": 7,
+      "matched": 7,
+      "mean_abs_ms": 306.86,
+      "max_abs_ms": 384,
+      "within_500ms": 7,
+      "offsets": [
+        {
+          "line": 1,
+          "reference_start_s": 0.9,
+          "observed_start_s": 0.62,
+          "delta_ms": -280
+        },
+        {
+          "line": 2,
+          "reference_start_s": 4.738,
+          "observed_start_s": 4.36,
+          "delta_ms": -378
+        },
+        {
+          "line": 3,
+          "reference_start_s": 8.312,
+          "observed_start_s": 7.93,
+          "delta_ms": -382
+        },
+        {
+          "line": 4,
+          "reference_start_s": 11.886,
+          "observed_start_s": 11.52,
+          "delta_ms": -366
+        },
+        {
+          "line": 5,
+          "reference_start_s": 15.244,
+          "observed_start_s": 14.86,
+          "delta_ms": -384
+        },
+        {
+          "line": 6,
+          "reference_start_s": 18.794,
+          "observed_start_s": 18.45,
+          "delta_ms": -344
+        },
+        {
+          "line": 7,
+          "reference_start_s": 21.624,
+          "observed_start_s": 21.61,
+          "delta_ms": -14
+        }
+      ]
+    },
+    "raw_claim_starts": {
+      "reference_count": 7,
+      "observed_count": 7,
+      "matched": 7,
+      "mean_abs_ms": 306.86,
+      "max_abs_ms": 384,
+      "within_500ms": 7,
+      "offsets": [
+        {
+          "line": 1,
+          "reference_start_s": 0.9,
+          "observed_start_s": 0.62,
+          "delta_ms": -280
+        },
+        {
+          "line": 2,
+          "reference_start_s": 4.738,
+          "observed_start_s": 4.36,
+          "delta_ms": -378
+        },
+        {
+          "line": 3,
+          "reference_start_s": 8.312,
+          "observed_start_s": 7.93,
+          "delta_ms": -382
+        },
+        {
+          "line": 4,
+          "reference_start_s": 11.886,
+          "observed_start_s": 11.52,
+          "delta_ms": -366
+        },
+        {
+          "line": 5,
+          "reference_start_s": 15.244,
+          "observed_start_s": 14.86,
+          "delta_ms": -384
+        },
+        {
+          "line": 6,
+          "reference_start_s": 18.794,
+          "observed_start_s": 18.45,
+          "delta_ms": -344
+        },
+        {
+          "line": 7,
+          "reference_start_s": 21.624,
+          "observed_start_s": 21.61,
+          "delta_ms": -14
+        }
+      ]
+    },
+    "refined_start_count": 7,
+    "refinement_methods": {
+      "pause_end": 7
+    },
+    "pause_threshold_db": -44.31,
+    "pauses": [
+      {
+        "start": 0.0,
+        "end": 1.0
+      },
+      {
+        "start": 3.1,
+        "end": 4.85
+      },
+      {
+        "start": 6.7,
+        "end": 8.4
+      },
+      {
+        "start": 10.25,
+        "end": 11.95
+      },
+      {
+        "start": 13.6,
+        "end": 15.3
+      },
+      {
+        "start": 17.2,
+        "end": 18.85
+      },
+      {
+        "start": 20.2,
+        "end": 21.7
+      },
+      {
+        "start": 23.85,
+        "end": 25.51
+      }
+    ],
+    "cue_starts": {
+      "reference_count": 7,
+      "observed_count": 7,
+      "matched": 7,
+      "mean_abs_ms": 18.29,
+      "max_abs_ms": 32,
+      "within_500ms": 7,
+      "offsets": [
+        {
+          "line": 1,
+          "reference_start_s": 0.9,
+          "observed_start_s": 0.92,
+          "delta_ms": 20
+        },
+        {
+          "line": 2,
+          "reference_start_s": 4.738,
+          "observed_start_s": 4.77,
+          "delta_ms": 32
+        },
+        {
+          "line": 3,
+          "reference_start_s": 8.312,
+          "observed_start_s": 8.32,
+          "delta_ms": 8
+        },
+        {
+          "line": 4,
+          "reference_start_s": 11.886,
+          "observed_start_s": 11.87,
+          "delta_ms": -16
+        },
+        {
+          "line": 5,
+          "reference_start_s": 15.244,
+          "observed_start_s": 15.22,
+          "delta_ms": -24
+        },
+        {
+          "line": 6,
+          "reference_start_s": 18.794,
+          "observed_start_s": 18.77,
+          "delta_ms": -24
+        },
+        {
+          "line": 7,
+          "reference_start_s": 21.624,
+          "observed_start_s": 21.62,
+          "delta_ms": -4
+        }
+      ]
+    },
+    "claim_starts": {
+      "reference_count": 7,
+      "observed_count": 7,
+      "matched": 7,
+      "mean_abs_ms": 18.29,
+      "max_abs_ms": 32,
+      "within_500ms": 7,
+      "offsets": [
+        {
+          "line": 1,
+          "reference_start_s": 0.9,
+          "observed_start_s": 0.92,
+          "delta_ms": 20
+        },
+        {
+          "line": 2,
+          "reference_start_s": 4.738,
+          "observed_start_s": 4.77,
+          "delta_ms": 32
+        },
+        {
+          "line": 3,
+          "reference_start_s": 8.312,
+          "observed_start_s": 8.32,
+          "delta_ms": 8
+        },
+        {
+          "line": 4,
+          "reference_start_s": 11.886,
+          "observed_start_s": 11.87,
+          "delta_ms": -16
+        },
+        {
+          "line": 5,
+          "reference_start_s": 15.244,
+          "observed_start_s": 15.22,
+          "delta_ms": -24
+        },
+        {
+          "line": 6,
+          "reference_start_s": 18.794,
+          "observed_start_s": 18.77,
+          "delta_ms": -24
+        },
+        {
+          "line": 7,
+          "reference_start_s": 21.624,
+          "observed_start_s": 21.62,
+          "delta_ms": -4
+        }
+      ]
+    },
+    "claim_types": {
+      "fact": 5,
+      "opinion": 1,
+      "speculation": 1
+    },
+    "coverage": 0.470409,
+    "conflict_pairs": [
+      {
+        "first": "The team has 12 members.",
+        "first_s": 4.77,
+        "second": "The team has 20 members.",
+        "second_s": 8.32,
+        "relation": "number"
+      },
+      {
+        "first": "Paris is the capital of France.",
+        "first_s": 0.92,
+        "second": "Lyon is the capital of France.",
+        "second_s": 21.62,
+        "relation": "capital"
+      }
+    ],
+    "check_statuses": {
+      "supported": 1,
+      "insufficient": 3,
+      "contradicted": 1
+    },
+    "checks": [
+      {
+        "claim_id": "c1",
+        "start": 0.92,
+        "end": 2.9,
+        "text": "Paris is the capital of France.",
+        "status": "supported",
+        "reason_code": "supported",
+        "reason": "陈述与所引记录相符。",
+        "reason_en": "The claim agrees with the cited record.",
+        "sources": [
+          {
+            "url": "https://api.worldbank.org/v2/country?format=json&per_page=400",
+            "retrieved_at": "2026-12-12T14:30:03+00:00",
+            "sha256": "c9acf3932785191a649cbc04c3056af4cf64a236e5c3b49d49be25ddb0440bce",
+            "terms_url": "https://www.worldbank.org/ext/en/legal/terms-conditions/datasets",
+            "title": "World Bank • Country metadata • capitalCity",
+            "excerpt": "{\"id\": \"FRA\", \"name\": \"France\", \"capitalCity\": \"Paris\"}"
+          }
+        ]
+      },
+      {
+        "claim_id": "c2",
+        "start": 4.77,
+        "end": 6.48,
+        "text": "The team has 12 members.",
+        "status": "insufficient",
+        "reason_code": "unsupported",
+        "reason": "暂无可直接核对这条陈述的结构化来源。",
+        "reason_en": "No matching structured source for this claim.",
+        "sources": []
+      },
+      {
+        "claim_id": "c3",
+        "start": 8.32,
+        "end": 9.95,
+        "text": "The team has 20 members.",
+        "status": "insufficient",
+        "reason_code": "unsupported",
+        "reason": "暂无可直接核对这条陈述的结构化来源。",
+        "reason_en": "No matching structured source for this claim.",
+        "sources": []
+      },
+      {
+        "claim_id": "c4",
+        "start": 11.87,
+        "end": 13.5,
+        "text": "Our project won an award.",
+        "status": "insufficient",
+        "reason_code": "unsupported",
+        "reason": "暂无可直接核对这条陈述的结构化来源。",
+        "reason_en": "No matching structured source for this claim.",
+        "sources": []
+      },
+      {
+        "claim_id": "c7",
+        "start": 21.62,
+        "end": 23.63,
+        "text": "Lyon is the capital of France.",
+        "status": "contradicted",
+        "reason_code": "contradicted",
+        "reason": "陈述与所引记录不符。",
+        "reason_en": "The claim conflicts with the cited record.",
+        "sources": [
+          {
+            "url": "https://api.worldbank.org/v2/country?format=json&per_page=400",
+            "retrieved_at": "2026-12-12T14:30:03+00:00",
+            "sha256": "c9acf3932785191a649cbc04c3056af4cf64a236e5c3b49d49be25ddb0440bce",
+            "terms_url": "https://www.worldbank.org/ext/en/legal/terms-conditions/datasets",
+            "title": "World Bank • Country metadata • capitalCity",
+            "excerpt": "{\"id\": \"FRA\", \"name\": \"France\", \"capitalCity\": \"Paris\"}"
+          }
+        ]
+      }
+    ]
+  },
+  "zh": {
+    "sha256": {
+      "zh.mp4": "87cacc237d834fec0e32baf43cd06c710f34d6c56a50013b09bedc8e33727355",
+      "zh.srt": "851abab38ed592d4ea8dc7d4f9a71c41d382d6a8798d3296b6b61ddab06ca017",
+      "zh.asr.json": "f7fbc2fe547ca1435e820ef9e118e8aaf0f4de530968703f4879c713e8b45aac"
+    },
+    "duration_s": 29.397708,
+    "asr_segments": 7,
+    "metric": "CER",
+    "punctuation_only": {
+      "reference_units": 61,
+      "observed_units": 61,
+      "edits": 4,
+      "error_rate": 0.065574
+    },
+    "normalized": {
+      "reference_units": 61,
+      "observed_units": 61,
+      "edits": 0,
+      "error_rate": 0.0
+    },
+    "raw_cue_starts": {
+      "reference_count": 7,
+      "observed_count": 7,
+      "matched": 7,
+      "mean_abs_ms": 997.14,
+      "max_abs_ms": 1816,
+      "within_500ms": 2,
+      "offsets": [
+        {
+          "line": 1,
+          "reference_start_s": 0.9,
+          "observed_start_s": 0.69,
+          "delta_ms": -210
+        },
+        {
+          "line": 2,
+          "reference_start_s": 4.882,
+          "observed_start_s": 4.17,
+          "delta_ms": -712
+        },
+        {
+          "line": 3,
+          "reference_start_s": 8.96,
+          "observed_start_s": 8.21,
+          "delta_ms": -750
+        },
+        {
+          "line": 4,
+          "reference_start_s": 12.99,
+          "observed_start_s": 11.25,
+          "delta_ms": -1740
+        },
+        {
+          "line": 5,
+          "reference_start_s": 17.62,
+          "observed_start_s": 17.49,
+          "delta_ms": -130
+        },
+        {
+          "line": 6,
+          "reference_start_s": 21.986,
+          "observed_start_s": 20.17,
+          "delta_ms": -1816
+        },
+        {
+          "line": 7,
+          "reference_start_s": 25.512,
+          "observed_start_s": 23.89,
+          "delta_ms": -1622
+        }
+      ]
+    },
+    "raw_claim_starts": {
+      "reference_count": 7,
+      "observed_count": 7,
+      "matched": 7,
+      "mean_abs_ms": 997.14,
+      "max_abs_ms": 1816,
+      "within_500ms": 2,
+      "offsets": [
+        {
+          "line": 1,
+          "reference_start_s": 0.9,
+          "observed_start_s": 0.69,
+          "delta_ms": -210
+        },
+        {
+          "line": 2,
+          "reference_start_s": 4.882,
+          "observed_start_s": 4.17,
+          "delta_ms": -712
+        },
+        {
+          "line": 3,
+          "reference_start_s": 8.96,
+          "observed_start_s": 8.21,
+          "delta_ms": -750
+        },
+        {
+          "line": 4,
+          "reference_start_s": 12.99,
+          "observed_start_s": 11.25,
+          "delta_ms": -1740
+        },
+        {
+          "line": 5,
+          "reference_start_s": 17.62,
+          "observed_start_s": 17.49,
+          "delta_ms": -130
+        },
+        {
+          "line": 6,
+          "reference_start_s": 21.986,
+          "observed_start_s": 20.17,
+          "delta_ms": -1816
+        },
+        {
+          "line": 7,
+          "reference_start_s": 25.512,
+          "observed_start_s": 23.89,
+          "delta_ms": -1622
+        }
+      ]
+    },
+    "refined_start_count": 7,
+    "refinement_methods": {
+      "pause_end": 4,
+      "contiguous_pause_end": 3
+    },
+    "pause_threshold_db": -43.58,
+    "pauses": [
+      {
+        "start": 0.0,
+        "end": 1.05
+      },
+      {
+        "start": 3.3,
+        "end": 5.0
+      },
+      {
+        "start": 7.35,
+        "end": 9.1
+      },
+      {
+        "start": 11.4,
+        "end": 13.1
+      },
+      {
+        "start": 16.0,
+        "end": 17.7
+      },
+      {
+        "start": 20.4,
+        "end": 22.05
+      },
+      {
+        "start": 24.1,
+        "end": 25.7
+      },
+      {
+        "start": 27.8,
+        "end": 29.398
+      }
+    ],
+    "cue_starts": {
+      "reference_count": 7,
+      "observed_count": 7,
+      "matched": 7,
+      "mean_abs_ms": 46,
+      "max_abs_ms": 108,
+      "within_500ms": 7,
+      "offsets": [
+        {
+          "line": 1,
+          "reference_start_s": 0.9,
+          "observed_start_s": 0.97,
+          "delta_ms": 70
+        },
+        {
+          "line": 2,
+          "reference_start_s": 4.882,
+          "observed_start_s": 4.92,
+          "delta_ms": 38
+        },
+        {
+          "line": 3,
+          "reference_start_s": 8.96,
+          "observed_start_s": 9.02,
+          "delta_ms": 60
+        },
+        {
+          "line": 4,
+          "reference_start_s": 12.99,
+          "observed_start_s": 13.02,
+          "delta_ms": 30
+        },
+        {
+          "line": 5,
+          "reference_start_s": 17.62,
+          "observed_start_s": 17.62,
+          "delta_ms": 0
+        },
+        {
+          "line": 6,
+          "reference_start_s": 21.986,
+          "observed_start_s": 21.97,
+          "delta_ms": -16
+        },
+        {
+          "line": 7,
+          "reference_start_s": 25.512,
+          "observed_start_s": 25.62,
+          "delta_ms": 108
+        }
+      ]
+    },
+    "claim_starts": {
+      "reference_count": 7,
+      "observed_count": 7,
+      "matched": 7,
+      "mean_abs_ms": 46,
+      "max_abs_ms": 108,
+      "within_500ms": 7,
+      "offsets": [
+        {
+          "line": 1,
+          "reference_start_s": 0.9,
+          "observed_start_s": 0.97,
+          "delta_ms": 70
+        },
+        {
+          "line": 2,
+          "reference_start_s": 4.882,
+          "observed_start_s": 4.92,
+          "delta_ms": 38
+        },
+        {
+          "line": 3,
+          "reference_start_s": 8.96,
+          "observed_start_s": 9.02,
+          "delta_ms": 60
+        },
+        {
+          "line": 4,
+          "reference_start_s": 12.99,
+          "observed_start_s": 13.02,
+          "delta_ms": 30
+        },
+        {
+          "line": 5,
+          "reference_start_s": 17.62,
+          "observed_start_s": 17.62,
+          "delta_ms": 0
+        },
+        {
+          "line": 6,
+          "reference_start_s": 21.986,
+          "observed_start_s": 21.97,
+          "delta_ms": -16
+        },
+        {
+          "line": 7,
+          "reference_start_s": 25.512,
+          "observed_start_s": 25.62,
+          "delta_ms": 108
+        }
+      ]
+    },
+    "claim_types": {
+      "fact": 5,
+      "opinion": 1,
+      "speculation": 1
+    },
+    "coverage": 0.553785,
+    "conflict_pairs": [
+      {
+        "first": "团队有12名成员",
+        "first_s": 4.92,
+        "second": "团队有20名成员",
+        "second_s": 9.02,
+        "relation": "number"
+      },
+      {
+        "first": "法国的首都是巴黎",
+        "first_s": 0.97,
+        "second": "法国的首都是里昂",
+        "second_s": 25.62,
+        "relation": "capital"
+      }
+    ],
+    "check_statuses": {
+      "supported": 1,
+      "insufficient": 3,
+      "contradicted": 1
+    },
+    "checks": [
+      {
+        "claim_id": "c1",
+        "start": 0.97,
+        "end": 3.21,
+        "text": "法国的首都是巴黎",
+        "status": "supported",
+        "reason_code": "supported",
+        "reason": "陈述与所引记录相符。",
+        "reason_en": "The claim agrees with the cited record.",
+        "sources": [
+          {
+            "url": "https://api.worldbank.org/v2/country?format=json&per_page=400",
+            "retrieved_at": "2026-12-12T14:30:06+00:00",
+            "sha256": "c9acf3932785191a649cbc04c3056af4cf64a236e5c3b49d49be25ddb0440bce",
+            "terms_url": "https://www.worldbank.org/ext/en/legal/terms-conditions/datasets",
+            "title": "World Bank • Country metadata • capitalCity",
+            "excerpt": "{\"id\": \"FRA\", \"name\": \"France\", \"capitalCity\": \"Paris\"}"
+          }
+        ]
+      },
+      {
+        "claim_id": "c2",
+        "start": 4.92,
+        "end": 7.25,
+        "text": "团队有12名成员",
+        "status": "insufficient",
+        "reason_code": "unsupported",
+        "reason": "暂无可直接核对这条陈述的结构化来源。",
+        "reason_en": "No matching structured source for this claim.",
+        "sources": []
+      },
+      {
+        "claim_id": "c3",
+        "start": 9.02,
+        "end": 11.25,
+        "text": "团队有20名成员",
+        "status": "insufficient",
+        "reason_code": "unsupported",
+        "reason": "暂无可直接核对这条陈述的结构化来源。",
+        "reason_en": "No matching structured source for this claim.",
+        "sources": []
+      },
+      {
+        "claim_id": "c4",
+        "start": 13.02,
+        "end": 15.94,
+        "text": "我们的项目获得了一个奖项",
+        "status": "insufficient",
+        "reason_code": "unsupported",
+        "reason": "暂无可直接核对这条陈述的结构化来源。",
+        "reason_en": "No matching structured source for this claim.",
+        "sources": []
+      },
+      {
+        "claim_id": "c7",
+        "start": 25.62,
+        "end": 27.71,
+        "text": "法国的首都是里昂",
+        "status": "contradicted",
+        "reason_code": "contradicted",
+        "reason": "陈述与所引记录不符。",
+        "reason_en": "The claim conflicts with the cited record.",
+        "sources": [
+          {
+            "url": "https://api.worldbank.org/v2/country?format=json&per_page=400",
+            "retrieved_at": "2026-12-12T14:30:06+00:00",
+            "sha256": "c9acf3932785191a649cbc04c3056af4cf64a236e5c3b49d49be25ddb0440bce",
+            "terms_url": "https://www.worldbank.org/ext/en/legal/terms-conditions/datasets",
+            "title": "World Bank • Country metadata • capitalCity",
+            "excerpt": "{\"id\": \"FRA\", \"name\": \"France\", \"capitalCity\": \"Paris\"}"
+          }
+        ]
+      }
+    ]
+  }
+}

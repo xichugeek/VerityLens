@@ -1,0 +1,27 @@
+1
+00:00:00,900 --> 00:00:03,588
+Paris is the capital of France.
+
+2
+00:00:04,738 --> 00:00:07,162
+The team has twelve members.
+
+3
+00:00:08,312 --> 00:00:10,736
+The team has twenty members.
+
+4
+00:00:11,886 --> 00:00:14,094
+Our project won an award.
+
+5
+00:00:15,244 --> 00:00:17,644
+I think the design is beautiful.
+
+6
+00:00:18,794 --> 00:00:20,474
+It might rain tomorrow.
+
+7
+00:00:21,624 --> 00:00:24,360
+Lyon is the capital of France.

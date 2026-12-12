@@ -1,0 +1,16 @@
+services:
+  veritylens:
+    build: .
+    image: veritylens:local
+    init: true
+    ports:
+      - "127.0.0.1:${VERITY_PORT:-8765}:8765"
+    volumes:
+      - evidence:/data
+    shm_size: 512mb
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    stop_grace_period: 60s
+volumes:
+  evidence:

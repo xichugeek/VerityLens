@@ -1,0 +1,76 @@
+{
+  "browser": "158.0.8127.109",
+  "online": true,
+  "uploads": [
+    {
+      "language": "en",
+      "duration": 25.509708,
+      "seconds": 4.06,
+      "conflicts": 2,
+      "claims": 7,
+      "checks": [
+        "supported",
+        "insufficient",
+        "insufficient",
+        "insufficient",
+        "contradicted"
+      ]
+    },
+    {
+      "language": "zh",
+      "duration": 29.397708,
+      "seconds": 4.02,
+      "conflicts": 2,
+      "claims": 7,
+      "checks": [
+        "supported",
+        "insufficient",
+        "insufficient",
+        "insufficient",
+        "contradicted"
+      ]
+    }
+  ],
+  "seek_error_s": 0.0,
+  "playback": {
+    "raf_p95_ms": 6.2,
+    "stalls_over_100_ms": 0,
+    "video_frames": 34,
+    "dropped_frames": 0
+  },
+  "downloads": [
+    "html",
+    "pdf",
+    "json"
+  ],
+  "export_link": true,
+  "comparison_links": 8,
+  "fullscreen": true,
+  "gc_samples": [
+    {
+      "documents": 3,
+      "nodes": 1094,
+      "jsEventListeners": 287,
+      "heap_mib": 5.06
+    },
+    {
+      "documents": 2,
+      "nodes": 1069,
+      "jsEventListeners": 287,
+      "heap_mib": 5.25
+    },
+    {
+      "documents": 2,
+      "nodes": 1069,
+      "jsEventListeners": 287,
+      "heap_mib": 5.29
+    },
+    {
+      "documents": 2,
+      "nodes": 1069,
+      "jsEventListeners": 287,
+      "heap_mib": 5.32
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>VerityLens</title>
+  <defs>
+    <linearGradient id="a" x1="9" x2="35" y1="12" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#87FAFF"/><stop offset=".55" stop-color="#2CD6EF"/><stop offset="1" stop-color="#1182EA"/></linearGradient>
+    <linearGradient id="b" x1="48" x2="29" y1="7" y2="54" gradientUnits="userSpaceOnUse"><stop stop-color="#4CF8EE"/><stop offset=".55" stop-color="#16BFFA"/><stop offset="1" stop-color="#4172FF"/></linearGradient>
+  </defs>
+  <path fill="url(#a)" d="M2.8 9h14.8L40 47.6l-4.5 7.8a4 4 0 0 1-7 0L2.1 10.3A.88.88 0 0 1 2.8 9Z"/>
+  <path d="M24.3 48 31.9 34.7l7.7 12.9-7.6 9.8Z" fill="#1163C8"/>
+  <path fill="url(#b)" d="m24.4 48.1 22.8-39.1h14a.88.88 0 0 1 .7 1.3L35.5 55.4a4 4 0 0 1-7 0Z"/>
+  <circle cx="31.9" cy="18.6" r="7.7" stroke="#4BE4FF" stroke-width="4.4"/>
+  <circle cx="34.3" cy="16.7" r="2.3" fill="#D2FDFF"/>
+</svg>
