@@ -1314,3 +1314,82 @@ button.quote:hover:not(:disabled) {
   border-radius: 3px;
   background: #2b4258;
 }
+.import-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  margin: 0 14px 12px;
+}
+.import-row .import {
+  margin: 0;
+  flex: 1;
+}
+.import-row .url-btn {
+  width: 38px;
+  height: auto;
+  border: 1px solid #26394e;
+  border-radius: 7px;
+  background: #101d2d;
+  color: var(--cyan);
+}
+.truth-banner {
+  background: linear-gradient(120deg, #0d2134, #0c1828);
+  border: 1px solid #1d4962;
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.truth-banner b {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--cyan);
+  font-size: 13px;
+}
+.truth-banner p {
+  color: #dbe8f6;
+  font-size: 13px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.entity-list {
+  margin-top: 2px;
+}
+.tag.prediction {
+  background: #2b2345;
+  color: #c5b4ff;
+}
+.tag.superlative {
+  background: #3d2c1c;
+  color: #f8be75;
+}
+.tag.metric {
+  background: #143242;
+  color: #7ee3ff;
+}
+.tag.audio {
+  background: #162e3a;
+  color: #79e7db;
+}
+.tag.vision {
+  background: #17342c;
+  color: #82f0bd;
+}
+.tag.context {
+  background: #152b3d;
+  color: #8fd2ff;
+}
+.tag.conflict {
+  background: #3e2620;
+  color: #ffae88;
+}
+.context-text {
+  color: #8fd2ff;
+}

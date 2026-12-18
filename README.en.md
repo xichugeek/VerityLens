@@ -1,29 +1,34 @@
 <img src="frontend/public/logo.svg" width="62" alt="VerityLens">
 
-# VerityLens
+# VerityLens (v0.2.0)
 
-[中文](README.md) · [Installation](docs/INSTALL.md) · [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Test report](docs/TEST_REPORT.md)
+[中文](README.md) · [Installation](docs/INSTALL.md) · [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Test report](docs/TEST_REPORT.md) · [MIT License](LICENSE)
 
-A local video evidence workbench by XichuGeek. Review interviews, debates and speeches with synchronized captions, measured audio and visual changes, conflicting statements and source records. Click an observation to inspect its original context.
+**VerityLens** is an open-source, local-first **multimodal video evidence and claim-verification workbench** by XichuGeek. Drop in interviews, keynotes, or debates—or paste a public HTTPS video URL—to inspect synchronized captions, forward-looking predictions, numeric conflicts, open-domain public reference checks, acoustic pitch/loudness shifts, and visual/gesture kinematics along a multi-track timeline. Click any evidence item to jump straight back to its exact video frame and export timestamped HTML, PDF, or JSON reports.
 
 ![VerityLens workspace](demo/workspace.png)
 
-## Run
+## Highlights (v0.2.0)
 
-On Windows, install 64-bit Python 3.12, Node.js 22.12+ and Chrome or Edge. Open [Start-VerityLens.cmd](Start-VerityLens.cmd). The launcher provisions a virtual environment, FFmpeg and the frontend on first use. Visit [the local workbench](http://127.0.0.1:8765) and select **EN**.
+- **Two Easy Import Modes**: Paste a public HTTPS video URL (`yt-dlp` pulls video + captions automatically with optional clip duration) OR drag-and-drop local MP4/MOV/WebM/MKV + `.srt`/`.vtt`/Whisper `.json`.
+- **Cross-Modal Review Focus**: Aligns spoken claims with acoustic delivery (loudness, pitch semitone shift, speech rate) and visual kinematics (OpenCV tracking or optional MediaPipe face/pose landmarks) to surface high-priority review moments.
+- **Fact & Consistency Verification**: Detects intra-video and cross-video numerical/entity conflicts offline, plus opt-in World Bank (capitals, population, nominal GDP) and Wikipedia open-domain context checks with prediction/quantitative tagging.
+- **Traceable Reports**: Export HTML, PDF, and JSON with clickable deep links back to the local workbench timestamp.
+- **Local-First & Privacy-Bounded**: Binds strictly to `127.0.0.1` with CSP, cross-site blocking, and SSRF private-IP protection.
 
-Alternatively, run `docker compose up -d --build` and open the same address. Run `docker compose down` to stop. Docker uses a separate named volume and has no access to the Windows Colab configuration by default.
+## Quick Start
 
-1. Drop [en.mp4](demo/en.mp4) and [en.asr.json](demo/en.asr.json) together. The JSON contains actual cloud transcription. The [reference SRT](demo/en.srt) contains the scheduled lines.
-2. Opt into World Bank lookups to compare Paris and Lyon against the capital record. Inspect the team size claims and the unsupported award statement. Offline reports keep external claims unresolved.
-3. Add [zh.mp4](demo/zh.mp4) and [zh.srt](demo/zh.srt). Compare completed jobs, select a quote, switch to presentation mode or export HTML, PDF and JSON. Linked timestamps require the original job and the same local port.
+### Option 1: Prebuilt Windows Release ZIP (No Node.js Required)
+1. Download and extract `VerityLens-v0.2.0-win.zip` from GitHub Releases.
+2. Install 64-bit **Python 3.12** (3.11–3.13 supported; check *Add python.exe to PATH*) and Chrome or Edge.
+3. Double-click [Start-VerityLens.cmd](Start-VerityLens.cmd). The launcher creates an isolated `.venv`, installs pinned Python packages (including `yt-dlp`), fetches verified FFmpeg 9.1, uses the bundled prebuilt `frontend/dist`, and opens [http://127.0.0.1:8765](http://127.0.0.1:8765).
 
-[Watch the screen capture](demo/walkthrough.mp4) · [Original SVG mark](frontend/public/logo.svg)
+### Option 2: From Source / Docker Compose
+- **From source on Windows**: Install Python 3.12 and Node.js 22.12+, then run `Start-VerityLens.cmd`.
+- **Docker Compose**: Run `docker compose up -d --build` and open [http://127.0.0.1:8765](http://127.0.0.1:8765).
 
-## Limits and data handling
+## Scientific Boundaries & License
 
-- Local jobs use FFmpeg, traditional OpenCV tracking, signal analysis and bilingual text rules. Without a transcript they produce media observations only. Audio groups are tentative. Conflicts need human review. The software makes no assessment of honesty, intent or mental state.
-- Separate opt-ins control public country data lookups, audio transcription and landmark processing. Public lookups can reveal the indicator, language and year. Available checks cover current capitals, annual population and nominal GDP in current USD.
-- The optional XichuColab bridge sends mono audio for multilingual Whisper transcription or a silent, reduced recording of up to 1,200 frames for MediaPipe. People may remain identifiable. The bridge checks capacity, requests a T4, downloads results and requests shutdown. Check the Colab panel after interruptions.
-- GPT-6.3 Astra and a configurable HTTPS Chat Completions adapter receive approved text only. Both require a quote and explicit confirmation. Provider notes are separate from source records. Codex development access, API charges and Colab compute units are separate.
-- Private evaluation build. No public project license has been selected. Review [third-party terms](docs/THIRD_PARTY.md) and replace or clear test audio before public distribution. See the [acceptance record](docs/TEST_REPORT.md) for measured results, including the paid API billing failure.
+- All acoustic and visual signals are **objective review markers** only. They never estimate deception, truthfulness, intent, or emotional state, and VerityLens never outputs a "lie detector score."
+- Separate opt-ins govern public API lookups (World Bank / Wikipedia), optional cloud GPU transcription & MediaPipe landmarks (via XichuColab MCP), and optional paid LLM review notes.
+- Released under the [MIT License](LICENSE). See [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md) for third-party dependency notices and [docs/TEST_REPORT.md](docs/TEST_REPORT.md) for verification details.

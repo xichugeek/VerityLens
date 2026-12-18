@@ -1,4 +1,4 @@
-export type Mode = 'local' | 'astra' | 'custom'
+export type Mode = 'local' | 'astra' | 'gemini' | 'custom'
 export type Job = {
   id: string
   name: string
@@ -9,6 +9,7 @@ export type Job = {
   error: string | null
   created_at: string
   online: boolean
+  open_verify?: boolean
   mode: Mode
   has_subtitles: boolean
   has_preview: boolean
@@ -16,6 +17,7 @@ export type Job = {
   cloud_note?: string
   sha256?: string
   transcript_source?: string
+  source_url?: string
   external_started?: boolean
   landmarks?: boolean
 }
@@ -23,6 +25,7 @@ export type Config = {
   modes: { id: Mode; available: boolean; label: string; reason: string; model: string; host?: string }[]
   transcription: string
   colab_available?: boolean
+  url_import_available?: boolean
 }
 export type Quote = { token: string; usd_max: number; model: string; host: string }
 export type Cue = {
@@ -37,8 +40,84 @@ export type Cue = {
 export type Claim = Cue & {
   id: string
   kind: 'fact' | 'opinion' | 'speculation' | 'insufficient'
+  is_prediction?: boolean
+  is_superlative?: boolean
+  metrics?: string[]
+  entities?: string[]
   video_id?: string
   video_name?: string
+}
+export type HighlightTag = { kind: string; zh: string; en: string }
+export type MultimodalHighlight = {
+  claim_id: string
+  start: number
+  end: number
+  text: string
+  kind: Claim['kind']
+  priority: number
+  is_prediction: boolean
+  is_superlative: boolean
+  metrics: string[]
+  entities: string[]
+  check_status: Check['status'] | null
+  check_reason_code: string | null
+  conflict_count: number
+  audio: {
+    db_delta: number | null
+    pitch_delta_st: number | null
+    pre_pause_s: number | null
+    rate_ratio: number | null
+  }
+  vision: {
+    face_visible: boolean
+    yaw_delta: number | null
+    pitch_delta: number | null
+    roll_delta: number | null
+    event_count: number
+  }
+  tags: HighlightTag[]
+}
+export type TruthSummary = {
+  headline_zh: string
+  headline_en: string
+  claim_breakdown: {
+    total: number
+    fact: number
+    opinion: number
+    speculation: number
+    insufficient: number
+    prediction: number
+    superlative: number
+    with_metrics: number
+  }
+  verification: {
+    total_facts: number
+    supported: number
+    contradicted: number
+    context_found: number
+    unverified: number
+    sources_used: string[]
+  }
+  consistency: { conflicts: number; repetitions: number }
+  multimodal: {
+    landmark_mode: string
+    highlight_count: number
+    synced_claims: number
+    baseline: {
+      rms_db: number | null
+      pitch_hz: number | null
+      speech_rate: number | null
+      rate_unit: string
+      pause_ratio: number
+      head_yaw_deg: number | null
+      head_pitch_deg: number | null
+      head_roll_deg: number | null
+      eye_ratio: number | null
+      mouth_ratio: number | null
+      landmark_mode: string
+    }
+  }
+  top_entities: { name: string; count: number }[]
 }
 export type Conflict = { first: Claim; second: Claim; reason: string; reason_en?: string }
 export type Check = {
@@ -109,6 +188,8 @@ export type Report = Job & {
   conflicts: Conflict[]
   checks: Check[]
   repetitions?: { start: number; end: number; text: string; count: number }[]
+  truth_summary?: TruthSummary
+  multimodal_highlights?: MultimodalHighlight[]
   enhancement?: {
     model: string
     host: string

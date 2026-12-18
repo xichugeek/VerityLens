@@ -26,6 +26,7 @@ import {
   type Check,
   type Claim,
   type Job,
+  type MultimodalHighlight,
   type Report,
   type Seek,
   timecode,
@@ -49,6 +50,9 @@ export const ClaimCard = memo(function ClaimCard({
       <div className="meta">
         <Stamp at={item.start} id={item.video_id} seek={seek} />
         <span className={'tag ' + item.kind}>{label(claimKinds[item.kind], t)}</span>
+        {item.is_prediction && <span className="tag prediction">{t('预测', 'Prediction')}</span>}
+        {item.is_superlative && <span className="tag superlative">{t('极值', 'Superlative')}</span>}
+        {item.metrics?.[0] && <span className="tag metric">{item.metrics[0]}</span>}
         {item.speaker && (
           <small>
             {item.speaker_source === 'acoustic_cluster'
@@ -100,6 +104,37 @@ export const CheckCard = memo(function CheckCard({ item, seek }: { item: Check; 
             </div>
           ),
       )}
+    </article>
+  )
+})
+
+export const HighlightCard = memo(function HighlightCard({
+  item,
+  seek,
+}: {
+  item: MultimodalHighlight
+  seek: Seek
+}) {
+  const t = useT()
+  return (
+    <article className="card highlight-card">
+      <div className="meta">
+        <Stamp at={item.start} seek={seek} />
+        <span className={'tag ' + item.kind}>{label(claimKinds[item.kind], t)}</span>
+        {item.check_status && item.check_status !== 'insufficient' && (
+          <span className={'tag ' + item.check_status}>{label(checkStatuses[item.check_status], t)}</span>
+        )}
+      </div>
+      <button className="quote" onClick={() => seek(item.start)}>
+        {item.text}
+      </button>
+      <div className="chips">
+        {item.tags.map((tag, i) => (
+          <span key={i} className={'tag ' + tag.kind}>
+            {t(tag.zh, tag.en)}
+          </span>
+        ))}
+      </div>
     </article>
   )
 })
@@ -181,6 +216,7 @@ export function Evidence({ report: r, job, at, seek, sync, showReport }: Evidenc
   }, [focusIndex, tab])
   const tabs = [
     ['claims', t('陈述', 'Claims'), r?.claims.length],
+    ['fusion', t('融合', 'Fusion'), r?.multimodal_highlights?.length ?? 0],
     ['cues', t('字幕', 'Captions'), r?.cues.length],
     ['events', t('观察', 'Events'), r?.media.events.length],
     ['checks', t('核查', 'Checks'), r?.checks.length],
@@ -188,11 +224,13 @@ export function Evidence({ report: r, job, at, seek, sync, showReport }: Evidenc
   const empty =
     tab === 'claims'
       ? t('没有提取到关键陈述', 'No claims extracted')
-      : tab === 'events'
-        ? t('暂无可定位事件', 'No timed observations')
-        : tab === 'checks'
-          ? t('未发现可核查的事实', 'No checkable facts')
-          : t('没有时间轴字幕', 'No timed transcript')
+      : tab === 'fusion'
+        ? t('暂无跨模态聚焦时刻', 'No cross-modal highlights')
+        : tab === 'events'
+          ? t('暂无可定位事件', 'No timed observations')
+          : tab === 'checks'
+            ? t('未发现可核查的事实', 'No checkable facts')
+            : t('没有时间轴字幕', 'No timed transcript')
   const panels = [
     [
       MessageSquareQuote,
@@ -292,6 +330,20 @@ export function Evidence({ report: r, job, at, seek, sync, showReport }: Evidenc
                   <ClaimCard key={c.id} item={c} seek={seek} active={i === claimIndex && at < c.end} />
                 )}
               />
+            )}
+            {tab === 'fusion' && !!r.multimodal_highlights?.length && (
+              <>
+                <div className="notice">
+                  {t(
+                    '跨模态对齐仅用于标注值得优先回看的高信息量时刻，不代表诚实度或测谎分数。',
+                    'Cross-modal markers prioritize moments for human review; they never score honesty or deception.',
+                  )}
+                </div>
+                <Pages
+                  items={r.multimodal_highlights}
+                  render={(item, i) => <HighlightCard key={item.claim_id + '-' + i} item={item} seek={seek} />}
+                />
+              </>
             )}
             {tab === 'cues' && (
               <Pages

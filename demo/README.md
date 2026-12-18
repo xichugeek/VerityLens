@@ -11,4 +11,4 @@
 
 [分析界面](workspace.png) · [报告页面](report.png) · [逐句验收数据](../docs/asr-results.json)
 
-语音由 [Colab 测试程序](../scripts/colab_fixtures.py) 调用 gTTS 合成，随后在同一台 T4 上识别。开发时将云端返回的 samples.zip 解压到 output/fixtures，再执行 `python -m scripts.make_demo`，用 FFmpeg 和本地浏览器生成插图卡与视频。复测无需重新合成，可以直接使用这里的文件。带声音的样片仅限本次私有验收，公开前需审查授权或替换成自有录音。
+公开版本中的 `zh.mp4` 与 `en.mp4` 保留原视觉卡片画面，并将音轨替换为按字幕时间戳程序生成的纯合成测试音调（无第三方语音或受限音频素材），可直接配合 `zh.srt` / `en.srt` 在工作台内演示波形、语调基线、陈述冲突、联网核查与 PDF 报告导出。

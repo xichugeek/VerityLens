@@ -9,7 +9,7 @@ from bisect import bisect_right
 from collections import defaultdict
 from pathlib import Path
 
-from .semantic_rules import canonical, classify
+from .semantic_rules import canonical, classify, signals
 from .semantic_sources import Verifier
 
 
@@ -320,7 +320,8 @@ def compare(reports: list[dict]) -> list[dict]:
 
 
 def analyze(cues: list[dict], duration: float, online: bool = False, progress=None, *,
-            pauses: list[dict] | None = None, automatic_asr: bool = False) -> dict:
+            pauses: list[dict] | None = None, automatic_asr: bool = False,
+            open_verify: bool = False) -> dict:
     """Acoustic pauses can adjust display boundaries. Only text determines external checks."""
     if not math.isfinite(duration) or duration <= 0:
         raise ValueError("Media duration must be positive")
@@ -359,8 +360,17 @@ def analyze(cues: list[dict], duration: float, online: bool = False, progress=No
             if len(claims) >= _MAX_CLAIMS:
                 raise ValueError("Too many statements. Split this recording into shorter sections.")
             kind, rule = classify(text)
+            sig = signals(text)
             claim = dict(id=f"c{len(claims)+1}", start=start, end=end, text=text,
                          kind=kind, cue_index=len(timed)-1)
+            if sig["is_prediction"]:
+                claim["is_prediction"] = True
+            if sig["is_superlative"]:
+                claim["is_superlative"] = True
+            if sig["metrics"]:
+                claim["metrics"] = sig["metrics"]
+            if sig["entities"]:
+                claim["entities"] = sig["entities"]
             if "original_start" in cue:
                 claim.update(original_start=cue["original_start"], timing_source=cue["timing_source"])
             if rule:
@@ -378,7 +388,7 @@ def analyze(cues: list[dict], duration: float, online: bool = False, progress=No
 
     emit(60, "language")
     conflicts = _conflicts([claims], False)
-    verifier = Verifier(online)
+    verifier = Verifier(online, open_verify=open_verify)
     facts = [c for c in claims if c["kind"] == "fact"]
     checks = []
     for i, claim in enumerate(facts):
@@ -387,6 +397,10 @@ def analyze(cues: list[dict], duration: float, online: bool = False, progress=No
             emit(percent, "verify")
         checks.append(verifier.check(claim, lambda: emit(percent, "verify")))
     verified = sum(check["status"] != "insufficient" for check in checks)
+    context_attached = sum(bool(check["sources"]) for check in checks)
+    predictions = sum(bool(c.get("is_prediction")) for c in claims)
+    superlatives = sum(bool(c.get("is_superlative")) for c in claims)
+    unique_entities = sorted({e for c in claims for e in c.get("entities", [])})
     emit(100, "verify")
     return {
         "cues": timed, "claims": claims, "conflicts": conflicts, "checks": checks,
@@ -395,6 +409,10 @@ def analyze(cues: list[dict], duration: float, online: bool = False, progress=No
             "covered_seconds": round(covered, 3), "clipped_count": clipped,
             "refined_start_count": refined,
             "discarded_count": len(valid)-len(timed), "fact_count": len(facts), "checked_count": verified,
+            "context_attached_count": context_attached,
+            "prediction_count": predictions,
+            "superlative_count": superlatives,
+            "top_entities": unique_entities[:16],
             "evidence_coverage": round(verified / len(facts), 6) if facts else None,
             "conflict_limit_reached": len(conflicts) >= _MAX_CONFLICTS,
             "repetition_limit_reached": len(repetitions) >= 5000,

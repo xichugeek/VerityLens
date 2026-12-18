@@ -10,7 +10,7 @@ from pathlib import Path
 
 from fastapi import HTTPException
 
-from . import media, models, semantics, cloud
+from . import media, models, multimodal, semantics, cloud
 
 
 def read(path):
@@ -87,10 +87,13 @@ class Queue:
         folder = self.root / job
         if not entry["has_preview"]:
             raise HTTPException(409, "Preview is not ready")
+        media_info = read(folder / "media.json")
         draft = dict(cues=[], claims=[], conflicts=[], checks=[], coverage=0, repetitions=[])
         if (folder / "analysis.json").exists():
             draft.update(read(folder / "analysis.json"))
-        return {**entry, "media": read(folder / "media.json"), **draft}
+        if "truth_summary" not in draft:
+            draft.update(multimodal.fuse(media_info, draft))
+        return {**entry, "media": media_info, **draft}
 
     def control(self, job, command, replacement=None):
         with self.lock:
@@ -112,6 +115,14 @@ class Queue:
                         shutil.rmtree(folder)
                     self.sql("DELETE FROM jobs WHERE id=?", (job,))
                     return {"deleted": job}
+                if command == "reanalyze" and isinstance(replacement, dict) and old["has_preview"]:
+                    changes = dict(
+                        online=bool(replacement.get("online", old.get("online", False))),
+                        open_verify=bool(replacement.get("open_verify", old.get("open_verify", False))),
+                        mode="local", transcribe=False, landmarks=False, external_started=False,
+                    )
+                    (folder / "analysis.json").unlink(missing_ok=True)
+                    return self.update(job, status="queued", stage="queued", progress=0, error=None, **changes)
                 if replacement is not None or (command == "retry" and state != "completed"):
                     changes = {}
                     if replacement is not None:
@@ -201,7 +212,9 @@ class Queue:
         cues = media.assign_speakers([dict(c) for c in raw], info)
         result = semantics.analyze(cues, info["duration"], online=entry["online"], pauses=info["pauses"],
                                    automatic_asr=entry["transcribe"],
+                                   open_verify=bool(entry.get("open_verify")),
                                    progress=lambda p, s: progress(84+p*.12, s))
+        result.update(multimodal.fuse(info, result))
         write(folder / "analysis.json", result)
         if entry["mode"] != "local":
             progress(97, "model", True)

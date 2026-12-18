@@ -102,9 +102,24 @@ def document(data, en=False, port=8765):
                  "Audiovisual features cannot establish honesty, intent or mental state.")
     if not data["cues"]:
         warning += tr(" 未取得有效字幕，无法开展语言分析。", " No usable transcript. Language analysis unavailable.")
-    if not data["online"]:
+    if not data["online"] and not data.get("open_verify"):
         warning += tr(" 联网核查已关闭。", " External checks disabled.")
     parts.append(f'<aside>{warning}</aside>')
+    if summary := data.get("truth_summary"):
+        headline = summary.get("headline_en" if en else "headline_zh", "")
+        if headline:
+            parts.append("<h2>" + tr("多模态核查摘要", "Multimodal Truth Briefing") + "</h2>")
+            parts.append(f"<p>{esc(headline)}</p>")
+        entities = summary.get("top_entities") or []
+        if entities:
+            ent_str = " · ".join(f'{e["name"]} ({e["count"]})' for e in entities[:10])
+            parts.append(f'<p><small>{tr("核心实体", "Key entities")}:</small> {esc(ent_str)}</p>')
+    highlights = data.get("multimodal_highlights") or []
+    if highlights:
+        parts.extend(section("跨模态聚焦复核时刻", "Cross-modal review highlights", len(highlights)))
+        for h in highlights:
+            tag_str = " · ".join(esc(tg["en" if en else "zh"]) for tg in h.get("tags") or [])
+            parts.append("<article>" + line(h) + f"<small>{tag_str}</small></article>")
     parts.extend(section("待复核的陈述对", "Statements to reconcile", len(data["conflicts"])))
     for item in data["conflicts"]:
         parts.append("<article>" + line(item["first"]) + line(item["second"]) +
@@ -155,7 +170,7 @@ def document(data, en=False, port=8765):
     if rows := media.get("landmarks"):
         faces = sum(bool(frame["faces"]) for frame in rows)
         poses = sum(bool(frame["poses"]) for frame in rows)
-        parts.append(f'<p>MediaPipe · {media["landmark_fps"]:.2f} Hz · {tr("人脸检出帧", "Face frames")} '
+        parts.append(f'<p>MediaPipe · {float(media.get("landmark_fps") or 0):.2f} Hz · {tr("人脸检出帧", "Face frames")} '
                      f'{faces}/{len(rows)} · {tr("肢体检出帧", "Pose frames")} {poses}/{len(rows)}</p>')
     parts.append("<p>" + tr("抽样会漏掉快速动作，低音量不等于停顿。横线表示缺少有效样本。字幕覆盖按时间并集计算。外部数据仅覆盖部分国家指标。",
                             "Sampling can miss brief actions. Low volume need not mean silence. Dashes indicate unavailable "

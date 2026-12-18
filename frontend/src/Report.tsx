@@ -8,11 +8,13 @@ import {
   FileChartColumn,
   FileVideo2,
   GitCompareArrows,
+  Globe,
   Info,
   LoaderCircle,
   ListChecks,
   ScanLine,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react'
 import {
   api,
@@ -25,7 +27,7 @@ import {
   type Seek,
   timecode,
 } from './api'
-import { CheckCard, ClaimCard, Pages } from './Evidence'
+import { CheckCard, ClaimCard, HighlightCard, Pages } from './Evidence'
 import { SignalChart } from './SignalChart'
 import { LandmarkReport } from './Landmarks'
 import { Empty, Stamp, useT } from './ui'
@@ -59,8 +61,15 @@ function ConflictList({ items, seek }: { items: Conflict[]; seek: Seek }) {
   )
 }
 
-type Props = { report?: Report; job?: Job; seek: Seek; sync: () => void; back: () => void }
-export function ReportView({ report: r, job, seek, sync, back }: Props) {
+type Props = {
+  report?: Report
+  job?: Job
+  seek: Seek
+  sync: () => void
+  back: () => void
+  reanalyze?: (job: Job) => void
+}
+export function ReportView({ report: r, job, seek, sync, back, reanalyze }: Props) {
   const t = useT()
   const title = t('证据报告', 'Evidence report')
   if (!r || !job)
@@ -88,12 +97,15 @@ export function ReportView({ report: r, job, seek, sync, back }: Props) {
   const language = r.language_quality
   const supported = r.checks.filter((c) => c.status === 'supported').length
   const insufficient = r.checks.filter((c) => c.status === 'insufficient').length
+  const contextFound = r.checks.filter((c) => c.status === 'insufficient' && c.sources.length > 0).length
   const contradicted = r.checks.filter((c) => c.status === 'contradicted').length
+  const summary = r.truth_summary
+  const highlights = r.multimodal_highlights || []
   const stats = [
     [t('字幕时间覆盖率', 'Transcript coverage'), pretty(r.coverage * 100, '%')],
     [t('关键陈述', 'Claims'), r.claims.length],
-    [t('潜在冲突', 'Potential conflicts'), r.conflicts.length],
-    [t('证据不足', 'Insufficient evidence'), insufficient],
+    [t('未来预测 / 量化', 'Predictions / Metrics'), `${summary?.claim_breakdown.prediction ?? 0} / ${summary?.claim_breakdown.with_metrics ?? 0}`],
+    [t('跨模态聚焦 / 冲突', 'Highlights / Conflicts'), `${highlights.length} / ${r.conflicts.length}`],
   ]
   const details = [
     [t('时长', 'Duration'), timecode(m.duration, 1)],
@@ -167,6 +179,32 @@ export function ReportView({ report: r, job, seek, sync, back }: Props) {
               </div>
             ))}
           </div>
+          {summary && (
+            <div className="truth-banner" data-testid="truth-summary">
+              <div className="row between wrap">
+                <b>
+                  <Sparkles size={15} />
+                  {t('多模态真相核查摘要', 'Multimodal Truth Briefing')}
+                </b>
+                {reanalyze && job.status === 'completed' && r.cues.length > 0 && !job.open_verify && (
+                  <button type="button" onClick={() => reanalyze(job)}>
+                    <Globe size={14} />
+                    {t('启用公开百科复核', 'Run public Wikipedia verification')}
+                  </button>
+                )}
+              </div>
+              <p>{t(summary.headline_zh, summary.headline_en)}</p>
+              {!!summary.top_entities.length && (
+                <div className="chips entity-list">
+                  {summary.top_entities.map((e) => (
+                    <span className="tag context" key={e.name}>
+                      {e.name} × {e.count}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
           <div className="notice">
             <Info size={16} />
             {t(
@@ -174,6 +212,21 @@ export function ReportView({ report: r, job, seek, sync, back }: Props) {
               'Review each result against the source. Motion and audio cannot establish intent or honesty. Unmatched claims remain unverified.',
             )}
           </div>
+          {!!highlights.length && (
+            <>
+              <h3>
+                <Sparkles />
+                {t('跨模态聚焦复核时刻', 'Cross-modal review highlights')} · {highlights.length}
+              </h3>
+              <div className="grid-cards">
+                <Pages
+                  items={highlights}
+                  size={16}
+                  render={(item, i) => <HighlightCard key={item.claim_id + '-' + i} item={item} seek={seek} />}
+                />
+              </div>
+            </>
+          )}
           {job.cloud_note && <p className="notice">{job.cloud_note}</p>}
           {!r.cues.length && (
             <div className="row between wrap">
@@ -204,6 +257,11 @@ export function ReportView({ report: r, job, seek, sync, back }: Props) {
             <span className="contradicted">
               {t('来源不符', 'Contradicted')} {contradicted}
             </span>
+            {contextFound > 0 && (
+              <span className="context-text">
+                {t('附百科参考', 'Reference attached')} {contextFound}
+              </span>
+            )}
             <span>
               {t('证据不足', 'Insufficient evidence')} {insufficient}
             </span>
@@ -214,7 +272,9 @@ export function ReportView({ report: r, job, seek, sync, back }: Props) {
               </span>
             )}
           </div>
-          {!job.online && <p>{t('本次分析未启用联网核查。', 'Online checking was disabled.')}</p>}
+          {!job.online && !job.open_verify && (
+            <p>{t('本次分析未启用联网核查。', 'Online checking was disabled.')}</p>
+          )}
           <div className="grid-cards">
             <Pages
               items={r.checks}

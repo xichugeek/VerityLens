@@ -15,6 +15,11 @@ def settings(mode):
     if mode == "astra":
         return ("gpt-6.3-astra", "https://api.openai.com/v1/responses",
                 os.getenv("OPENAI_API_KEY"), 8., 40.)
+    if mode == "gemini":
+        model = os.getenv("VERITY_GEMINI_MODEL", "gemini-2.5-flash")
+        token = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        return (model, url, token, 0.15, 0.60)
     if mode == "custom":
         url = os.getenv("VERITY_MODEL_URL", "")
         model = os.getenv("VERITY_MODEL_ID", "")
@@ -31,6 +36,7 @@ def settings(mode):
 def modes():
     result = [dict(id="local", label="本地分析", available=True, reason="", model="OpenCV + DSP")]
     for key, name, reason in (("astra", "GPT-6.3 Astra", "OPENAI_API_KEY"),
+                              ("gemini", "Gemini Flash", "GEMINI_API_KEY"),
                               ("custom", "第三方模型", "VERITY_MODEL_* / USD rates")):
         model, url, token, *_ = settings(key)
         result.append(dict(id=key, label=name, available=bool(token), model=model,
@@ -97,16 +103,26 @@ def enhance(mode, cues, signature):
     if mode == "astra":
         body = dict(model=model, input=prompt(cues), store=False, reasoning={"effort": "low"},
                     max_output_tokens=4096, text={"format": {"type": "json_object"}})
+        headers = {"Authorization": "Bearer " + key}
+    elif mode == "gemini":
+        body = dict(
+            contents=[dict(role="user", parts=[dict(text=prompt(cues))])],
+            generationConfig=dict(responseMimeType="application/json", maxOutputTokens=4096, temperature=0.2),
+        )
+        headers = {"x-goog-api-key": key}
     else:
         body = dict(model=model, messages=[dict(role="user", content=prompt(cues))], max_tokens=4096)
+        headers = {"Authorization": "Bearer " + key}
     try:
-        response = httpx.post(url, json=body, headers={"Authorization": "Bearer " + key},
+        response = httpx.post(url, json=body, headers=headers,
                               timeout=120, follow_redirects=False)
         response.raise_for_status()
         data = response.json()
         if mode == "astra":
             raw = "".join(c["text"] for item in data["output"] for c in item.get("content", [])
                           if c.get("type") == "output_text")
+        elif mode == "gemini":
+            raw = "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
         else:
             raw = data["choices"][0]["message"]["content"]
         items = json.loads(raw)["observations"]

@@ -22,6 +22,17 @@ def configuration():
             return {k: server[k] for k in ("command", "args", "env") if k in server}
     except (OSError, KeyError, ValueError):
         pass
+    # Fallback: check Antigravity xichu-colab plugin MCP manifest when no custom config path is forced.
+    if not os.getenv("VERITY_CODEX_CONFIG"):
+        plugin_mcp = Path.home() / ".gemini" / "config" / "plugins" / "xichu-colab" / ".mcp.json"
+        try:
+            data = json.loads(plugin_mcp.read_text(encoding="utf-8-sig"))
+            servers = data.get("mcpServers", data)
+            server = next(iter(servers.values())) if isinstance(servers, dict) and servers else None
+            if isinstance(server, dict) and server.get("command") and Path(server["command"]).is_file():
+                return {k: server[k] for k in ("command", "args", "env") if k in server}
+        except (OSError, KeyError, ValueError, StopIteration):
+            pass
     return None
 
 

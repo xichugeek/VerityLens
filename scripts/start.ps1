@@ -20,21 +20,34 @@ function Invoke-VerityCommand {
 
 function Initialize-VerityPython {
     if (-not (Test-Path -LiteralPath $Python -PathType Leaf)) {
-        Write-Host '[VerityLens] Creating isolated Python 3.12 environment...'
+        Write-Host '[VerityLens] Creating isolated Python environment...'
+        $Created = $false
         if (Get-Command 'py.exe' -ErrorAction SilentlyContinue) {
-            Invoke-VerityCommand 'py.exe' @('-3.12', '-m', 'venv', '.venv')
-        } elseif (Get-Command 'python.exe' -ErrorAction SilentlyContinue) {
-            Invoke-VerityCommand 'python.exe' @('-c', 'import sys; assert sys.version_info[:2] == (3,12)')
-            Invoke-VerityCommand 'python.exe' @('-m', 'venv', '.venv')
-        } else {
-            throw 'Install 64-bit Python 3.12 from python.org, then run this launcher again.'
+            foreach ($PyVer in @('-3.12', '-3.13', '-3.11')) {
+                & py.exe $PyVer -c "import sys; assert (3, 11) <= sys.version_info[:2] <= (3, 13)" 2>$null
+                if ($LASTEXITCODE -eq 0) {
+                    Invoke-VerityCommand 'py.exe' @($PyVer, '-m', 'venv', '.venv')
+                    $Created = $true
+                    break
+                }
+            }
+        }
+        if (-not $Created -and (Get-Command 'python.exe' -ErrorAction SilentlyContinue)) {
+            & python.exe -c "import sys; assert (3, 11) <= sys.version_info[:2] <= (3, 13)" 2>$null
+            if ($LASTEXITCODE -eq 0) {
+                Invoke-VerityCommand 'python.exe' @('-m', 'venv', '.venv')
+                $Created = $true
+            }
+        }
+        if (-not $Created) {
+            throw 'Install 64-bit Python 3.12 (https://www.python.org/downloads/windows/, check "Add python.exe to PATH"), then run Start-VerityLens.cmd again.'
         }
     }
     $RequirementsCheck = @'
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 import sys
-if sys.version_info[:2] != (3, 12):
+if not ((3, 11) <= sys.version_info[:2] <= (3, 13)):
     sys.exit(2)
 for line in Path('requirements.txt').read_text(encoding='utf-8-sig').splitlines():
     if not line.strip() or line.startswith('#'):
@@ -48,7 +61,7 @@ for line in Path('requirements.txt').read_text(encoding='utf-8-sig').splitlines(
 '@
     & $Python -c $RequirementsCheck
     if ($LASTEXITCODE -eq 2) {
-        throw 'The existing .venv must use Python 3.12. Recreate it with py -3.12 -m venv .venv.'
+        throw 'The existing .venv must use Python 3.11-3.13 (3.12 recommended). Remove .venv and re-run Start-VerityLens.cmd.'
     }
     if ($LASTEXITCODE -ne 0) {
         Write-Host '[VerityLens] Installing pinned Python dependencies...'
@@ -116,14 +129,19 @@ function Initialize-VerityWeb {
     Push-Location -LiteralPath (Join-Path $ProjectRoot 'frontend')
     try {
         $Index = Get-Item 'dist\index.html' -ErrorAction SilentlyContinue
-        $Sources = @(Get-ChildItem -LiteralPath 'src', 'public' -File -Recurse)
-        $Sources += @(Get-Item -Path 'index.html', 'package*.json', 'tsconfig.json', 'vite.config.ts')
+        $HasNode = (Get-Command 'node.exe' -ErrorAction SilentlyContinue) -and (Get-Command 'npm.cmd' -ErrorAction SilentlyContinue)
+        if ($Index -and (-not (Test-Path -LiteralPath 'src') -or -not $HasNode)) {
+            Write-Host '[VerityLens] Using prebuilt web workspace (Node.js not required).'
+            return
+        }
+        $Sources = @()
+        if (Test-Path -LiteralPath 'src') { $Sources += @(Get-ChildItem -LiteralPath 'src', 'public' -File -Recurse -ErrorAction SilentlyContinue) }
+        $Sources += @(Get-Item -Path 'index.html', 'package*.json', 'tsconfig.json', 'vite.config.ts' -ErrorAction SilentlyContinue)
         if ($Index -and -not ($Sources | Where-Object { $_.LastWriteTimeUtc -gt $Index.LastWriteTimeUtc })) {
             return
         }
-        if (-not (Get-Command 'node.exe' -ErrorAction SilentlyContinue) -or
-            -not (Get-Command 'npm.cmd' -ErrorAction SilentlyContinue)) {
-            throw 'Install Node.js 22.12+ with npm to build the frontend.'
+        if (-not $HasNode) {
+            throw 'Prebuilt frontend/dist is missing and Node.js 22.12+ is not installed. Download the Windows Release ZIP (which includes prebuilt web assets) or install Node.js 22.12+.'
         }
         $Version = [version](& node.exe -p 'process.versions.node')
         if ($Version -lt [version]'22.12.0' -and

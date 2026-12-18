@@ -19,3 +19,5 @@ tmp/
 .playwright-cli/
 .vscode/
 .DS_Store
+Agent/
+release/

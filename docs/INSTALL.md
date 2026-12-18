@@ -2,7 +2,8 @@
 
 ## Windows 直接运行
 
-需要 64 位 Python 3.12、Node.js 22.12 或更新的 22.x 与 npm、Chrome 或 Edge。建议至少预留原始素材大小三倍的空间。上传过程中系统临时目录还会暂存一份大文件。首次安装需要能访问 PyPI、npm 和 FFmpeg 发行站点。
+- **使用预构建 Release 压缩包（推荐普通观众）**：只需 64 位 **Python 3.12**（支持 3.11–3.13，安装时勾选 `Add python.exe to PATH`）与 Chrome / Edge，**无需安装 Node.js**。解压 `VerityLens-v0.2.0-win.zip` 后双击 `Start-VerityLens.cmd` 即可自动创建 `.venv`、安装固定依赖（含 `yt-dlp`）并下载校验 FFmpeg 9.1。
+- **从源码运行（开发者）**：另需 Node.js 22.12+ 与 npm。建议至少预留原始素材大小三倍的空间。上传过程中系统临时目录还会暂存一份大文件。首次安装需要能访问 PyPI、FFmpeg 发行站点（源码模式还需访问 npm）。
 
 1. 在仓库根目录双击 [Start-VerityLens.cmd](../Start-VerityLens.cmd)。脚本使用项目内 `.venv` 和 `.tools`，不修改系统网络配置。首次启动安装依赖、校验并解压 FFmpeg、构建网页。
 2. 访问 [http://127.0.0.1:8765](http://127.0.0.1:8765)。在工作台选择视频与字幕。拖入一段视频与一份字幕可自动配对。已运行时再次启动会打开现有实例。

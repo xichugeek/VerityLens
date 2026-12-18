@@ -43,6 +43,93 @@ _HEDGE = re.compile(
     r"至少|至多|约|左右|以上|以下|接近|超过|不到|多于|少于|不满|不超过|大于|小于|[<>~≈]"
     r"|\b(?:about|at least|at most|over|under|around|approximately|nearly|more than|less than|between)\b"
 )
+_PREDICTION = re.compile(
+    r"明年|后年|未来\d*年|将会|预计|计划在|目标是在?|有望|即将|到20(?:2[7-9]|[3-9]\d)年"
+    r"|\b(?:will (?:be|have|make|produce|build|launch|reach|exceed|achieve|deliver|scale|become|enable|cost|save|do|see|grow|run|start)"
+    r"|going to (?:be|have|make|produce|build|launch|reach|exceed|deliver|scale|become|see|start)"
+    r"|we(?:'re| are) going to|next year|in the next \d+ years?|within \d+ years?"
+    r"|by (?:202[7-9]|20[3-9]\d|the end of (?:this|next) year)"
+    r"|plan(?:ning)? to|aim(?:ing)? to|target(?:ing)?|roadmap|expect(?:ed|ing)? to|hope(?:fully)? to|on track to)\b",
+    re.I,
+)
+_SUPERLATIVE = re.compile(
+    r"百分之百|100%|全球最大|世界第一|史无前例|史上最|最安全|最快|数量级|十倍|百倍|千倍|绝对|永远|彻底"
+    r"|\b(?:100%|first[- ]ever|largest in the world|biggest in the world|fastest|safest|most advanced"
+    r"|order(?:s)? of magnitude|\d+\s*(?:x|times)\s+(?:harder|safer|faster|better|cheaper|more|larger|bigger)"
+    r"|by far|unprecedented|in human history|ever built|everyone on earth|virtually zero|completely autonomous)\b",
+    re.I,
+)
+_METRIC_RE = re.compile(
+    r"(?P<prefix>\$|€|£|¥|USD\s*)?"
+    r"(?P<num>\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)"
+    r"\s*(?P<scale>trillion|billion|million|thousand|hundred|gw|gigawatts?|mw|megawatts?|kw|kilowatts?|kwh|twh|gwh|tb|gb|%|percent|x|times|tons?|tonnes?|miles?|km|kilometers?|hours?|minutes?|seconds?|years?|months?|days?|亿|万|千|倍|吉瓦|兆瓦|千瓦|吨|公里|美元|元)?",
+    re.I,
+)
+_ENTITY_STOP = {
+    "the", "and", "but", "now", "nor", "yet", "for", "not", "too", "its", "our", "his", "her", "you", "who",
+    "this", "that", "these", "those", "there", "their", "they", "what", "when", "where", "which", "however",
+    "while", "with", "from", "into", "about", "after", "before", "because", "really", "actually", "basically",
+    "probably", "obviously", "essentially", "literally", "frankly", "honestly", "fundamentally", "importantly",
+    "thank", "thanks", "welcome", "everyone", "everybody", "maybe", "perhaps", "certainly", "definitely",
+    "today", "tonight", "tomorrow", "yesterday", "monday", "tuesday", "wednesday", "thursday", "friday",
+    "saturday", "sunday", "january", "february", "march", "april", "may", "june", "july", "august",
+    "september", "october", "november", "december", "well", "yeah", "yes", "okay", "right", "look", "like", "just",
+    "very", "much", "more", "most", "some", "many", "also", "then", "than", "here", "have", "been", "being",
+    "going", "want", "need", "think", "know", "make", "made", "take", "good", "great", "amazing", "incredible",
+    "awesome", "people", "thing", "things", "time", "year", "years", "world", "future", "question", "answer",
+    "point", "kind", "sort", "part", "way", "lot", "bit", "first", "second", "third", "next", "last",
+    "million", "billion", "trillion", "thousand", "hundred", "percent", "dollars",
+}
+_KNOWN_ENTITIES = [
+    ("Full Self-Driving", "Tesla Autopilot"),
+    ("FSD", "Tesla Autopilot"),
+    ("Cybercab", "Tesla Cybercab"),
+    ("Robotaxi", "Tesla Cybercab"),
+    ("Optimus", "Optimus (robot)"),
+    ("Giga Texas", "Gigafactory Texas"),
+    ("Gigafactory Texas", "Gigafactory Texas"),
+    ("Gigafactory", "Gigafactory"),
+    ("Megapack", "Tesla Megapack"),
+    ("Powerwall", "Tesla Powerwall"),
+    ("Supercharger", "Tesla Supercharger"),
+    ("Cybertruck", "Tesla Cybertruck"),
+    ("Model Y", "Tesla Model Y"),
+    ("Model 3", "Tesla Model 3"),
+    ("Model S", "Tesla Model S"),
+    ("Model X", "Tesla Model X"),
+    ("Tesla Semi", "Tesla Semi"),
+    ("Roadster", "Tesla Roadster (second generation)"),
+    ("Tesla", "Tesla, Inc."),
+    ("SpaceX", "SpaceX"),
+    ("Starship", "SpaceX Starship"),
+    ("Starlink", "Starlink"),
+    ("Falcon 9", "Falcon 9"),
+    ("Neuralink", "Neuralink"),
+    ("xAI", "xAI"),
+    ("Grok", "Grok (chatbot)"),
+    ("Bitcoin", "Bitcoin"),
+    ("Boring Company", "The Boring Company"),
+    ("Elon Musk", "Elon Musk"),
+    ("OpenAI", "OpenAI"),
+    ("NVIDIA", "Nvidia"),
+    ("TSMC", "TSMC"),
+    ("Samsung", "Samsung Electronics"),
+    ("Mars", "Mars"),
+    ("Austin", "Austin, Texas"),
+    ("Texas", "Texas"),
+    ("California", "California"),
+    ("China", "China"),
+    ("Europe", "European Union"),
+    ("America", "United States"),
+    ("United States", "United States"),
+    ("solar", "Solar power"),
+    ("特斯拉", "特斯拉"),
+    ("马斯克", "埃隆·马斯克"),
+    ("星舰", "星舰 (SpaceX)"),
+    ("擎天柱", "擎天柱 (机器人)"),
+    ("星链", "星链"),
+    ("比特币", "比特币"),
+]
 
 _SMALL = dict(zip(
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(),
@@ -287,3 +374,66 @@ def classify(text: str) -> tuple[str, dict | None]:
         return "opinion", None
     assertion = extract(s)
     return ("fact", assertion) if assertion or _FACT.search(s) else ("insufficient", None)
+
+
+def signals(text: str) -> dict:
+    """Extract rhetoric, prediction, metric and public-entity signals without changing quoted text."""
+    clean = text.strip()
+    is_prediction = bool(_PREDICTION.search(clean))
+    is_superlative = bool(_SUPERLATIVE.search(clean))
+    metrics = []
+    for match in _METRIC_RE.finditer(clean):
+        raw_num = match.group("num")
+        prefix = (match.group("prefix") or "").strip()
+        scale = (match.group("scale") or "").strip()
+        # Skip plain 4-digit years unless accompanied by a prefix or scale/unit.
+        if not prefix and not scale and re.fullmatch(r"(?:19|20)\d{2}", raw_num):
+            continue
+        token = match.group(0).strip()
+        if prefix or scale or len(raw_num.replace(",", "")) >= 2:
+            metrics.append(token)
+        if len(metrics) >= 6:
+            break
+
+    entities: list[str] = []
+    seen = set()
+    matched_aliases = set()
+    lowered = clean.casefold()
+    for alias, wiki_title in _KNOWN_ENTITIES:
+        if re.search(r"[\u3400-\u9fff]", alias):
+            hit = alias in clean
+        else:
+            hit = bool(re.search(rf"\b{re.escape(alias.casefold())}\b", lowered))
+        if hit:
+            matched_aliases.add(alias.casefold())
+            if wiki_title not in seen:
+                seen.add(wiki_title)
+                entities.append(wiki_title)
+                if len(entities) >= 4:
+                    break
+
+    if len(entities) < 4:
+        # Fallback: extract salient mid-sentence capitalized proper nouns, stripping stopwords.
+        for match in re.finditer(r"(?<![.!?\n]\s)\b([A-Z][A-Za-z0-9\-]{2,}(?:\s+[A-Z][A-Za-z0-9\-]{2,}){0,2})\b", clean):
+            words = match.group(1).strip().split()
+            while words and words[0].casefold() in _ENTITY_STOP:
+                words.pop(0)
+            while words and words[-1].casefold() in _ENTITY_STOP:
+                words.pop()
+            if not words:
+                continue
+            cand = " ".join(words)
+            if cand.casefold() in _ENTITY_STOP or cand.casefold() in matched_aliases:
+                continue
+            if cand not in seen:
+                seen.add(cand)
+                entities.append(cand)
+                if len(entities) >= 4:
+                    break
+
+    return {
+        "is_prediction": is_prediction,
+        "is_superlative": is_superlative,
+        "metrics": metrics,
+        "entities": entities,
+    }

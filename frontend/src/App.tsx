@@ -24,7 +24,7 @@ import {
   videoFormats,
 } from './api'
 import { IconButton, Language, defaultProject, useT, Modal } from './ui'
-import { Sidebar, ImportDialog, SettingsDialog } from './Library'
+import { Sidebar, ImportDialog, SettingsDialog, UrlImportDialog } from './Library'
 import { Player } from './Player'
 import { Evidence } from './Evidence'
 import { Timeline } from './Timeline'
@@ -57,6 +57,7 @@ function Workbench({ onLang }: { onLang: () => void }) {
   const [project, setProject] = useState(defaultProject)
   const [videoFile, setVideoFile] = useState<File>()
   const [subtitleFile, setSubtitleFile] = useState<File>()
+  const [urlOpen, setUrlOpen] = useState(false)
   const [settings, setSettings] = useState(false)
   const [drag, setDrag] = useState(false)
   const [message, setMessage] = useState<{ text: string; bad: boolean }>()
@@ -247,6 +248,20 @@ function Workbench({ onLang }: { onLang: () => void }) {
       notify((e as Error).message)
     }
   }
+  async function reanalyze(j: Job) {
+    try {
+      const value = await api<Job>('/jobs/' + j.id + '/reanalyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ online: true, open_verify: true }),
+      })
+      ++requestSeq.current
+      setJobs((prev) => prev.map((item) => (item.id === j.id ? value : item)))
+      notify(t('已重新启动联网与公开百科核查', 'Started online & Wikipedia verification'), false)
+    } catch (e) {
+      notify((e as Error).message)
+    }
+  }
   async function remove() {
     if (!toDelete) return
     try {
@@ -284,6 +299,7 @@ function Workbench({ onLang }: { onLang: () => void }) {
             active={active}
             select={select}
             choose={choose}
+            chooseUrl={() => setUrlOpen(true)}
             setProject={(p) => {
               setProject(p)
               setActive('')
@@ -431,6 +447,7 @@ function Workbench({ onLang }: { onLang: () => void }) {
               seek={seek}
               sync={sync}
               back={() => setPage('workspace')}
+              reanalyze={reanalyze}
             />
           ) : (
             <Compare jobs={jobs} active={active} seek={seek} />
@@ -456,6 +473,18 @@ function Workbench({ onLang }: { onLang: () => void }) {
             setVideoFile(undefined)
             setSubtitleFile(undefined)
           }}
+        />
+      )}
+      {urlOpen && (
+        <UrlImportDialog
+          project={project}
+          projects={Array.from(new Set(jobs.map((j) => j.project)))}
+          config={config}
+          accept={(j) => {
+            setUrlOpen(false)
+            accept(j)
+          }}
+          close={() => setUrlOpen(false)}
         />
       )}
       {settings && <SettingsDialog config={config} close={() => setSettings(false)} />}

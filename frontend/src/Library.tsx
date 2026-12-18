@@ -14,6 +14,7 @@ import {
   Globe,
   HardDrive,
   Languages,
+  Link2,
   LoaderCircle,
   LockKeyhole,
   PanelLeftClose,
@@ -44,11 +45,22 @@ type SidebarProps = {
   active: string
   select: (job: Job) => void
   choose: () => void
+  chooseUrl?: () => void
   setProject: (p: string) => void
   act: (job: Job, action: Action) => void
   collapse: () => void
 }
-export function Sidebar({ jobs, project, active, select, choose, setProject, act, collapse }: SidebarProps) {
+export function Sidebar({
+  jobs,
+  project,
+  active,
+  select,
+  choose,
+  chooseUrl,
+  setProject,
+  act,
+  collapse,
+}: SidebarProps) {
   const t = useT()
   const [search, setSearch] = useState('')
   const [all, setAll] = useState(false)
@@ -108,10 +120,22 @@ export function Sidebar({ jobs, project, active, select, choose, setProject, act
           <FolderPlus />
         </IconButton>
       </div>
-      <button className="primary import" data-testid="import-video" onClick={choose}>
-        <Plus size={18} />
-        {t('导入视频', 'Import video')}
-      </button>
+      <div className="import-row">
+        <button className="primary import" data-testid="import-video" onClick={choose}>
+          <Plus size={18} />
+          {t('导入视频', 'Import video')}
+        </button>
+        {chooseUrl && (
+          <IconButton
+            className="icon url-btn"
+            data-testid="import-url"
+            label={t('从链接导入公开视频', 'Import public video URL')}
+            onClick={chooseUrl}
+          >
+            <Link2 size={17} />
+          </IconButton>
+        )}
+      </div>
       <div className="library-tabs">
         <button aria-pressed={!all} onClick={() => setAll(false)}>
           <Film size={14} />
@@ -235,6 +259,7 @@ export function ImportDialog({ file, sub, job, project, projects, config, accept
   const [name, setName] = useState(project)
   const [subtitle, setSubtitle] = useState(sub)
   const [online, setOnline] = useState(false)
+  const [openVerify, setOpenVerify] = useState(false)
   const [cloud, setCloud] = useState(false)
   const [landmarks, setLandmarks] = useState(false)
   const [mode, setMode] = useState<Mode>('local')
@@ -280,6 +305,7 @@ export function ImportDialog({ file, sub, job, project, projects, config, accept
       form.append('file', file!)
       form.append('project', name.trim())
       form.append('online', String(online))
+      form.append('open_verify', String(openVerify))
       form.append('transcribe', String(!paid && cloud && !subtitle))
       form.append('landmarks', String(!paid && landmarks))
       if (paid && quote && consent) form.append('confirm_cost', quote.token)
@@ -426,7 +452,9 @@ export function ImportDialog({ file, sub, job, project, projects, config, accept
                         ? t('本机分析', 'Local')
                         : m.id === 'astra'
                           ? 'GPT-6.3 Astra'
-                          : t('自定义模型', 'Custom')}
+                          : m.id === 'gemini'
+                            ? 'Gemini Flash'
+                            : t('自定义模型', 'Custom')}
                       {!m.available && <LockKeyhole size={12} />}
                     </button>
                   ))}
@@ -510,12 +538,32 @@ export function ImportDialog({ file, sub, job, project, projects, config, accept
                 <span>
                   <b>
                     <Globe />
-                    {t('联网核查公开数据', 'Check against public data')}
+                    {t('联网核查世界银行数据', 'Check against World Bank data')}
                   </b>
                   <small>
                     {t(
-                      '下载世界银行数据并在本机比对。请求可能包含语言、指标和年份。',
-                      'Fetch World Bank data and compare locally. Requests can include language, indicator and year.',
+                      '下载世界银行数据并在本机比对，不发送原话或实体名称。',
+                      'Fetch World Bank datasets and compare locally without sending transcript text.',
+                    )}
+                  </small>
+                </span>
+              </label>
+              <label className="option">
+                <input
+                  type="checkbox"
+                  data-testid="open-verify"
+                  checked={openVerify}
+                  onChange={(e) => setOpenVerify(e.target.checked)}
+                />
+                <span>
+                  <b>
+                    <Globe />
+                    {t('公开百科实体核查 (Wikipedia)', 'Public reference check (Wikipedia)')}
+                  </b>
+                  <small>
+                    {t(
+                      '检索公开演讲提及的实体与背景记录（仅限公开素材，勿用于私有涉密视频）。',
+                      'Look up public entities mentioned in public speeches/interviews. Do not enable for confidential footage.',
                     )}
                   </small>
                 </span>
@@ -569,6 +617,183 @@ export function ImportDialog({ file, sub, job, project, projects, config, accept
                     ? t('授权并开始分析', 'Authorize and analyze')
                     : t('开始分析', 'Start analysis')
                   : t('更新字幕', 'Update transcript')}
+          </button>
+        </footer>
+      </form>
+    </Modal>
+  )
+}
+
+export function UrlImportDialog({
+  project,
+  projects,
+  config,
+  accept,
+  close,
+}: {
+  project: string
+  projects: string[]
+  config?: Config
+  accept: (j: Job) => void
+  close: () => void
+}) {
+  const t = useT()
+  const [url, setUrl] = useState('')
+  const [name, setName] = useState(project)
+  const [online, setOnline] = useState(true)
+  const [openVerify, setOpenVerify] = useState(true)
+  const [transcribe, setTranscribe] = useState(false)
+  const [landmarks, setLandmarks] = useState(false)
+  const [fetchSubs, setFetchSubs] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function submit() {
+    if (!url.trim() || busy) return
+    setBusy(true)
+    setError('')
+    try {
+      const created = await api<Job>('/jobs/url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          url: url.trim(),
+          project: name.trim() || defaultProject,
+          online,
+          open_verify: openVerify,
+          transcribe: transcribe && !fetchSubs,
+          landmarks,
+          fetch_subtitles: fetchSubs && !transcribe,
+        }),
+      })
+      accept(created)
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Modal title={t('从公开链接导入视频', 'Import public video URL')} onClose={close} locked={busy}>
+      <form
+        className="form new-job"
+        onSubmit={(e) => {
+          e.preventDefault()
+          submit()
+        }}
+      >
+        <fieldset disabled={busy}>
+          <label>
+            {t('公开视频 HTTPS 链接（YouTube / X / Bilibili 等）', 'Public HTTPS video URL')}
+            <input
+              type="text"
+              required
+              autoFocus
+              data-testid="url-input"
+              placeholder="https://www.youtube.com/watch?v=..."
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+            />
+          </label>
+          <label className="project-field">
+            {t('所属项目', 'Project')}
+            <input
+              required
+              list="url-project-list"
+              value={name}
+              maxLength={80}
+              onChange={(e) => setName(e.target.value)}
+            />
+            <datalist id="url-project-list">
+              {projects.map((p) => (
+                <option key={p} value={p} />
+              ))}
+            </datalist>
+          </label>
+          <label className="option">
+            <input
+              type="checkbox"
+              checked={fetchSubs}
+              onChange={(e) => {
+                setFetchSubs(e.target.checked)
+                if (e.target.checked) setTranscribe(false)
+              }}
+            />
+            <span>
+              <b>{t('自动获取平台字幕（推荐）', 'Fetch platform captions if available')}</b>
+              <small>{t('优先使用平台时间轴字幕，免去额外云端转写费用。', 'Prefer platform captions when available.')}</small>
+            </span>
+          </label>
+          {config?.colab_available && (
+            <>
+              <label className="option">
+                <input
+                  type="checkbox"
+                  checked={transcribe}
+                  onChange={(e) => {
+                    setTranscribe(e.target.checked)
+                    if (e.target.checked) setFetchSubs(false)
+                  }}
+                />
+                <span>
+                  <b>
+                    <Cloud />
+                    {t('使用 Google Colab Whisper 转写', 'Transcribe with Google Colab Whisper')}
+                  </b>
+                </span>
+              </label>
+              <label className="option">
+                <input type="checkbox" checked={landmarks} onChange={(e) => setLandmarks(e.target.checked)} />
+                <span>
+                  <b>
+                    <ScanFace />
+                    {t('使用 Google Colab MediaPipe 提取面部/姿态关键点', 'Extract MediaPipe face & pose landmarks in Colab')}
+                  </b>
+                </span>
+              </label>
+            </>
+          )}
+          <label className="option">
+            <input type="checkbox" checked={online} onChange={(e) => setOnline(e.target.checked)} />
+            <span>
+              <b>
+                <Globe />
+                {t('世界银行结构化核查', 'World Bank structured checks')}
+              </b>
+            </span>
+          </label>
+          <label className="option">
+            <input type="checkbox" checked={openVerify} onChange={(e) => setOpenVerify(e.target.checked)} />
+            <span>
+              <b>
+                <Globe />
+                {t('Wikipedia 公开百科核查', 'Wikipedia public reference checks')}
+              </b>
+            </span>
+          </label>
+          {!config?.url_import_available && (
+            <div className="warning">
+              {t('本机未检测到 yt-dlp，请先在项目环境中安装 yt-dlp。', 'yt-dlp is not installed on this machine.')}
+            </div>
+          )}
+        </fieldset>
+        {error && (
+          <div role="alert" className="warning">
+            {error}
+          </div>
+        )}
+        <footer>
+          <button type="button" disabled={busy} onClick={close}>
+            {t('取消', 'Cancel')}
+          </button>
+          <button
+            className="primary"
+            data-testid="submit-url"
+            disabled={!url.trim() || busy || !config?.url_import_available}
+          >
+            {busy ? <LoaderCircle className="spin" /> : <Link2 size={16} />}
+            {busy ? t('正在下载并入队…', 'Downloading…') : t('下载并开始分析', 'Download and analyze')}
           </button>
         </footer>
       </form>
